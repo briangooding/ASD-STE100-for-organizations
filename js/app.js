@@ -4,6 +4,7 @@ import { EXERCISES } from "./data/exercises.js";
 import { DICTIONARY, NOT_LISTED, COMMONLY_MISTAKEN, DICTIONARY_SOURCE } from "./data/dictionary.js";
 import { TIPS, REFERENCE, SAMPLE_TEXT } from "./data/reference.js";
 import * as store from "./store.js";
+import { generateQuiz, QUIZ_TOPICS } from "./quizgen.js";
 
 const main = document.getElementById("main");
 const QUIZ_PASS = 0.7;
@@ -350,6 +351,7 @@ function renderQuiz(container, questions, onDone) {
         <div class="question">
           <fieldset>
             <legend>${qi + 1}. ${esc(q.q)}</legend>
+            ${q.source ? `<p class="muted small q-source">${esc(q.source)}</p>` : ""}
             ${q.order
               .map(
                 (oi) => `
@@ -673,24 +675,66 @@ function viewExercise(id) {
   });
 }
 
+const quizSettings = { topic: "mixed", count: 10 };
+
+function quizData() {
+  return {
+    modules: MODULES,
+    dictionary: fullDictionary ? fullDictionary.entries : DICTIONARY,
+    notListed: NOT_LISTED,
+    mistaken: COMMONLY_MISTAKEN,
+  };
+}
+
 function viewQuiz() {
-  const pool = MODULES.flatMap((m) => m.quiz.map((q) => ({ ...q, module: m.title })));
-  const count = Math.min(10, pool.length);
-  const questions = prepQuestions(shuffle(pool).slice(0, count));
   const history = store.getState().progress.quizzes.slice(-5).reverse();
+  const topicOptions = [
+    ...QUIZ_TOPICS.map((t) => `<option value="${t.id}">${esc(t.label)}</option>`),
+    `<optgroup label="One module">${MODULES.map((m) => `<option value="module:${m.id}">${esc(m.title)}</option>`).join("")}</optgroup>`,
+  ].join("");
   main.replaceChildren(
     h(`
-    <h1>Mixed quiz</h1>
-    <p class="lead">${count} random questions from all modules. Every attempt gives a new set.</p>
+    <h1>Random quiz</h1>
+    <p class="lead">Select a topic and the number of questions, then select <strong>Generate random quiz</strong>. Each quiz is different: the app makes new questions from the modules, the lesson examples and the word list.</p>
+    <div class="card quiz-gen">
+      <div class="quiz-gen-fields">
+        <label>Topic
+          <select id="quiz-topic">${topicOptions}</select>
+        </label>
+        <label>Questions
+          <select id="quiz-count">${[5, 10, 15, 20].map((n) => `<option value="${n}">${n}</option>`).join("")}</select>
+        </label>
+      </div>
+      <button id="new-quiz" class="primary" type="button">🎲 Generate random quiz</button>
+    </div>
     ${history.length ? `<p class="muted small">Recent scores: ${history.map((q) => `${Math.round((q.score / q.total) * 100)}%`).join(", ")}</p>` : ""}
+    <p class="muted small" id="quiz-info" aria-live="polite"></p>
     <div class="card" id="quiz"></div>
-    <div class="row" style="margin-top:16px"><button id="new-quiz" type="button">New set of questions</button></div>
   `)
   );
-  renderQuiz(main.querySelector("#quiz"), questions, (score, total) => {
-    store.update((s) => s.progress.quizzes.push({ date: new Date().toISOString(), score, total }));
+  const topicSel = main.querySelector("#quiz-topic");
+  const countSel = main.querySelector("#quiz-count");
+  topicSel.value = quizSettings.topic;
+  countSel.value = String(quizSettings.count);
+
+  const generate = () => {
+    quizSettings.topic = topicSel.value;
+    quizSettings.count = Number(countSel.value);
+    const questions = prepQuestions(generateQuiz(quizData(), quizSettings));
+    const label = topicSel.selectedOptions[0]?.textContent || "";
+    main.querySelector("#quiz-info").textContent =
+      questions.length < quizSettings.count
+        ? `${questions.length} questions (this topic has no more). Topic: ${label}.`
+        : `${questions.length} questions. Topic: ${label}.`;
+    renderQuiz(main.querySelector("#quiz"), questions, (score, total) => {
+      store.update((s) => s.progress.quizzes.push({ date: new Date().toISOString(), score, total }));
+    });
+  };
+  main.querySelector("#new-quiz").addEventListener("click", () => {
+    generate();
+    main.querySelector("#quiz").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  main.querySelector("#new-quiz").addEventListener("click", viewQuiz);
+  generate();
 }
 
 const POS_LABEL = { n: "noun", v: "verb", adj: "adjective", adv: "adverb", prep: "preposition", conj: "conjunction", pron: "pronoun" };

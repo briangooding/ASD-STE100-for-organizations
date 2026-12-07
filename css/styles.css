@@ -346,3 +346,12 @@ table.data th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0
   main { padding: 0; max-width: none; }
   .card { box-shadow: none; border-color: #999; }
 }
+
+/* Random quiz generator */
+.quiz-gen { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 16px; }
+.quiz-gen-fields { display: flex; flex-wrap: wrap; gap: 12px 16px; flex: 1 1 320px; }
+.quiz-gen-fields label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; flex: 1 1 140px; }
+.quiz-gen-fields select { width: 100%; }
+.quiz-gen button { flex: 0 0 auto; }
+@media (max-width: 520px) { .quiz-gen button { width: 100%; } }
+.q-source { margin: -4px 0 8px; }

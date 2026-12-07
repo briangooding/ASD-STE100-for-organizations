@@ -5,7 +5,7 @@
 // so that administrator changes arrive at once.
 // Change VERSION when you add or rename files in APP_FILES.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `ste-coach-${VERSION}`;
 const APP_FILES = [
   "./",
@@ -15,6 +15,7 @@ const APP_FILES = [
   "js/app.js",
   "js/store.js",
   "js/checker.js",
+  "js/quizgen.js",
   "js/data/dictionary.js",
   "js/data/exercises.js",
   "js/data/lessons.js",

@@ -11,7 +11,7 @@ It is a static web app with no build step, no server-side code and no external d
 | **Learn** | 12 modules: an introduction, one module for each of the nine sections of the STE writing rules (words, multi-word nouns, verbs, sentences, procedural writing, descriptive writing, safety instructions, punctuation and word count, writing practices), general technical writing practice, and how to roll out STE in an organization. Each module has rules with "not STE" and "STE" examples and a quiz. |
 | **Checker** | Paste a procedure or description. The checker highlights problems in the text, explains the rule for each one, and gives a 0–100 score. |
 | **Practice** | 15 rewrite exercises (beginner to advanced). The checker gives feedback on the learner's answer, then the app shows a model answer. |
-| **Quiz** | A random mixed quiz from all modules. |
+| **Quiz** | A **Generate random quiz** button. Select a topic (all topics, writing rules, word list, "STE or not STE?" sentences, or one module) and 5 to 20 questions. The app makes new questions each time from the module quizzes, the lesson examples and the word list (or the full dictionary, if it is loaded). |
 | **Word list** | 317 non-STE words with the approved alternatives from ASD-STE100 Issue 9, approved words that writers often avoid by mistake, and the organization's own terms and technical names. Organizations can load the full dictionary (see below). |
 | **Quick reference** | A printable one-page summary of the rules and the organization's house style. |
 | **Organization** | Add approved technical names, terms to avoid, house style notes, and turn checker rules on or off. Export the settings and share them with the team. |
@@ -127,6 +127,7 @@ css/styles.css          Styles (light and dark mode, print, mobile)
 js/app.js               Views and hash router
 js/store.js             Progress and organization settings (localStorage)
 js/checker.js           Rule engine (no DOM, also runs in Node)
+js/quizgen.js           Random quiz generator (no DOM, also runs in Node)
 js/data/lessons.js      Learning modules and quizzes
 js/data/exercises.js    Rewrite exercises
 js/data/dictionary.js   STE word list (verified against Issue 9)
